@@ -8,7 +8,7 @@ static const char INDEX_HTML[] PROGMEM = R"WEB(<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Curtain Studio — 40×20 LED editor</title>
-<link rel="stylesheet" href="/static/style.css?v=cef312f7">
+<link rel="stylesheet" href="/static/style.css?v=16dfcb3e">
 </head>
 <body>
 <header>
@@ -24,6 +24,7 @@ static const char INDEX_HTML[] PROGMEM = R"WEB(<!doctype html>
   <div class="proj">
     <button id="btnSave" title="download project JSON">💾 Save</button>
     <button id="btnLoad" title="open project JSON">📂 Load</button>
+    <button id="btnGallery" title="vendor gallery scenes">Gallery</button>
     <input type="file" id="loadFile" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -146,36 +147,6 @@ static const char INDEX_HTML[] PROGMEM = R"WEB(<!doctype html>
         <label>B pattern <select id="effectR"></select></label>
         <button id="btnEffect">Apply patterns</button>
         <button id="btnStatus">Status</button>
-      </div>
-      <div class="row" id="sceneRow" hidden>
-        <div class="pickwrap"><span>A scene</span><span id="pickA" class="pick"></span></div>
-        <div class="pickwrap"><span>B scene</span><span id="pickB" class="pick"></span></div>
-        <select id="sceneSel" class="hideselect" tabindex="-1" aria-hidden="true"></select>
-        <select id="sceneSelB" class="hideselect" tabindex="-1" aria-hidden="true"></select>
-
-        <label>frames <input type="number" id="sceneFrames" min="1" max="255" value="35"></label>
-        <label>interp
-          <select id="sceneInterp">
-            <option value="none">no frame skip</option>
-            <option value="interp" selected>pick frames</option>
-            <option value="blend">blend (falloff)</option>
-          </select>
-        </label>
-        <label>A speed
-          <select id="sceneSpdA">
-            <option value="0.5">slower</option>
-            <option value="1" selected>normal</option>
-            <option value="2">faster</option>
-          </select>
-        </label>
-        <label>B speed
-          <select id="sceneSpdB">
-            <option value="0.5">slower</option>
-            <option value="1" selected>normal</option>
-            <option value="2">faster</option>
-          </select>
-        </label>
-        <button id="btnScene">Load scenes</button>
       </div>
     </section>
     <section class="grow">
@@ -382,7 +353,54 @@ static const char INDEX_HTML[] PROGMEM = R"WEB(<!doctype html>
   </div>
 </div>
 
-<script src="/static/app.js?v=e1c1cd0f"></script>
+    <div id="galleryModal" class="modal" hidden>
+      <div class="modalbox gallerybox">
+        <div class="modalhead">
+          <span class="galhead">Gallery scenes</span>
+          <button id="galleryClose" class="mini" title="close">✕</button>
+        </div>
+        <div class="gallerygrid">
+          <div class="galleryctl">
+            <div class="pickwrap"><span>A scene</span><span id="pickA" class="pick"></span></div>
+            <div class="pickwrap"><span>A speed</span>
+              <select id="sceneSpdA">
+                <option value="0.5">slower</option>
+                <option value="1" selected>normal</option>
+                <option value="2">faster</option>
+              </select>
+            </div>
+            <div class="pickwrap"><span>B scene</span><span id="pickB" class="pick"></span></div>
+            <div class="pickwrap"><span>B speed</span>
+              <select id="sceneSpdB">
+                <option value="0.5">slower</option>
+                <option value="1" selected>normal</option>
+                <option value="2">faster</option>
+              </select>
+            </div>
+            <div class="pickwrap"><span>frames</span>
+              <input type="number" id="sceneFrames" min="1" max="255" value="35">
+            </div>
+            <div class="pickwrap"><span>interp</span>
+              <select id="sceneInterp">
+                <option value="none">no frame skip</option>
+                <option value="interp" selected>pick frames</option>
+                <option value="blend">blend (falloff)</option>
+              </select>
+            </div>
+            <div class="mrow">
+              <button id="btnScene">Apply to timeline</button>
+            </div>
+            <select id="sceneSel" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+            <select id="sceneSelB" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+          </div>
+          <div class="galleryprev">
+            <canvas id="galPrev" width="640" height="320"></canvas>
+            <div id="galPrevInfo" class="pickname"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+<script src="/static/app.js?v=21d50b30"></script>
 </body>
 </html>)WEB";
 static const char STYLE_CSS[] PROGMEM = R"WEB(:root {
@@ -552,6 +570,27 @@ footer#timeline { background: var(--pan); border-top: 1px solid var(--line); pad
   background: #000; border-radius: 4px; display: block;
 }
 .pickcard .pickname { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* gallery modal: controls left, live composite preview right */
+.gallerybox {
+  width: min(980px, 95vw); height: min(660px, 90vh);
+  padding: 0; gap: 0; overflow: hidden;
+}
+.galhead { font-weight: 600; margin-right: auto; }
+.gallerygrid {
+  display: grid; grid-template-columns: 380px 1fr; gap: 16px;
+  padding: 14px; overflow: auto; align-items: start;
+}
+.galleryctl { display: flex; flex-direction: column; gap: 10px; }
+.galleryctl .pickwrap > span:first-child {
+  color: var(--mut); font-size: 12px; min-width: 52px;
+}
+.galleryprev { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.galleryprev canvas {
+  width: 100%; max-width: 640px; image-rendering: pixelated;
+  background: #000; border: 1px solid var(--line); border-radius: 6px;
+}
+.galleryprev .pickname { align-self: flex-start; }
 )WEB";
 static const char APP_JS[] PROGMEM = R"WEB(/* Curtain Studio — 40x20 LED curtain editor with house-night preview.
  *
@@ -2720,7 +2759,7 @@ function wireUI() {
   // gid -> directory category under gallery_gifs/animation_standard_20_20
   // (generated by scanning those dirs; numeric gids and C/S catalog gids
   // both resolve through their numeric part)
-  const SCENE_CAT = {"1":"Flags","2":"Colorful","3":"Colorful","4":"Colorful","5":"Christmas","6":"Colorful","7":"Christmas","8":"Christmas","9":"Christmas","10":"Christmas","11":"Colorful","12":"Christmas","13":"Christmas","14":"Colorful","15":"Christmas","16":"Colorful","17":"Colorful","18":"Colorful","19":"Christmas","20":"Christmas","21":"Colorful","22":"Colorful","23":"Characters","24":"Colorful","25":"Christmas","26":"Characters","27":"Colorful","28":"Characters","29":"Colorful","30":"Colorful","31":"Characters","32":"Hearts","33":"Colorful","34":"Colorful","35":"Colorful","36":"Christmas","37":"Christmas","38":"Halloween","39":"Christmas","40":"Christmas","41":"Christmas","42":"Christmas","43":"Christmas","44":"Christmas","45":"Characters","46":"Halloween","47":"Christmas","48":"Colorful","49":"Colorful","50":"Colorful","51":"Colorful","52":"Flags","53":"Flags","55":"Flags","56":"Flags","57":"Flags","58":"Flags","59":"Flags","60":"Flags","61":"Flags","62":"Flags","63":"Flags","64":"Flags","65":"Flags","66":"Flags","67":"Flags","68":"Flags","69":"Christmas","70":"Colorful","71":"Misc","72":"Colorful","73":"Colorful","74":"Colorful","75":"Colorful","76":"Colorful","77":"Misc","78":"Scenes","79":"Colorful","80":"Colorful","81":"Fireworks","82":"Colorful","83":"Colorful","84":"Hearts","C008":"Christmas","C009":"Christmas","C010":"Christmas","C014":"Colorful","C015":"Christmas","C016":"Colorful","C019":"Christmas","C020":"Christmas","C023":"Characters","C025":"Christmas","S003":"Colorful","S006":"Colorful","S007":"Christmas","S008":"Christmas","S018":"Colorful","S043":"Christmas","S044":"Christmas","S069":"Christmas","S078":"Scenes","S081":"Fireworks","S087":"Scenes","S100":"Christmas","S102":"Scenes","S104":"Scenes","S108":"Scenes","S110":"Scenes","S111":"Scenes","S114":"Scenes","S140":"Scenes","S141":"Scenes","S142":"Christmas","S144":"Fireworks","S150":"Scenes","S151":"Fireworks","S153":"Scenes","S154":"Scenes","S155":"Scenes","S156":"Scenes","S163":"Scenes","S164":"Scenes","S171":"Christmas","S172":"Christmas","S174":"Christmas","S183":"Scenes","S184":"Scenes","S185":"Scenes","S186":"Scenes","S189":"Scenes","S219":"Scenes"};
+  const SCENE_CAT = {"1":"Vendor","2":"Vendor","3":"Vendor","4":"Hearts","5":"Colorful","6":"Scenes","7":"Vendor","8":"Colorful","9":"Vendor","10":"Christmas","11":"Scenes","12":"Vendor","13":"Vendor","14":"Christmas","15":"Vendor","16":"Vendor","17":"Vendor","18":"Vendor","19":"Colorful","20":"Christmas","21":"Christmas","22":"Colorful","23":"Colorful","24":"Misc","25":"Colorful","26":"Hearts","27":"Vendor","28":"Vendor","29":"Vendor","30":"Halloween","31":"Scenes","32":"Characters","33":"Vendor","34":"Halloween","35":"Halloween","36":"Characters","37":"Vendor","38":"Vendor","39":"Colorful","40":"Vendor","41":"Colorful","42":"Scenes","43":"Vendor","44":"Vendor","45":"Characters","46":"Scenes","47":"Colorful","48":"Characters","49":"Vendor","50":"Colorful","51":"Colorful","52":"Colorful","53":"Vendor","55":"Hearts","56":"Fireworks","57":"Colorful","58":"Colorful","59":"Colorful","60":"Colorful","61":"Vendor","62":"Christmas","63":"Christmas","64":"Halloween","65":"Christmas","66":"Vendor","67":"Christmas","68":"Vendor","69":"Christmas","70":"Christmas","71":"Vendor","72":"Vendor","73":"Vendor","74":"Vendor","75":"Vendor","76":"Christmas","77":"Colorful","78":"Colorful","79":"Colorful","80":"Colorful","81":"Vendor","82":"Characters","83":"Vendor","84":"Vendor","C008":"Christmas","C009":"Christmas","C010":"Christmas","C014":"Fireworks","C015":"Christmas","C016":"Scenes","C019":"Christmas","C020":"Christmas","C023":"Scenes","C025":"Christmas","S003":"Scenes","S006":"Scenes","S007":"Christmas","S008":"Scenes","S018":"Fireworks","S043":"Christmas","S044":"Christmas","S069":"Christmas","S078":"Scenes","S081":"Fireworks","S087":"Scenes","S100":"Christmas","S102":"Scenes","S104":"Scenes","S108":"Scenes","S110":"Scenes","S111":"Scenes","S114":"Scenes","S140":"Scenes","S141":"Scenes","S142":"Christmas","S144":"Fireworks","S150":"Scenes","S151":"Fireworks","S153":"Scenes","S154":"Scenes","S155":"Scenes","S156":"Scenes","S163":"Scenes","S164":"Scenes","S171":"Christmas","S172":"Christmas","S174":"Christmas","S183":"Scenes","S184":"Scenes","S185":"Scenes","S186":"Scenes","S189":"Scenes","S219":"Scenes"};
   let SCENES_IDX = null, SCENES_BIN = null;
   const sceneCache = {};
   function lz4Decompress(src, outLen) {
@@ -2784,11 +2823,10 @@ function wireUI() {
     $("sceneSel").onchange = upd;
     $("sceneSelB").onchange = upd;
     // Scene picker: per-side widgets (animated thumb + name + Select/Clear)
-    // around the hidden selects. Select opens a modal with fuzzy search over
-    // names/ids/categories, organised into the vendor's directory categories;
-    // card thumbs decode lazily as they scroll into view.
+    // around the hidden selects; Select opens the modal with fuzzy search.
     const CAT_ORDER = ["Characters", "Christmas", "Colorful", "Dancing",
-      "Fireworks", "Flags", "Halloween", "Hearts", "Misc", "Scenes", "Sports"];
+      "Fireworks", "Flags", "Halloween", "Hearts", "Misc", "Scenes", "Sports",
+      "Vendor"];
     function rowLabel(g) {
       const n = SCENES_IDX[g]?.[0] || 0;
       return SCENE_NAMES[g] ? `${g} · ${SCENE_NAMES[g]} · ${n}f`
@@ -2853,7 +2891,7 @@ function wireUI() {
       return 0;
     }
     const modal = document.createElement("div");
-    modal.className = "modal"; modal.hidden = true;
+    modal.className = "modal"; modal.id = "scenePickerModal"; modal.hidden = true;
     const mbox = document.createElement("div");
     mbox.className = "modalbox pickmodal";
     const mhead = document.createElement("div");
@@ -2992,14 +3030,14 @@ function wireUI() {
     sceneWidget("sceneSel", "pickA");
     sceneWidget("sceneSelB", "pickB");
     upd();
-    $("sceneRow").hidden = false;
   }).catch(() => {});
-  $("btnScene").onclick = () => {
+  // Compose the two vendor selections into a 40x20 timeline in canonical
+  // (unflipped) editor space; shared by Apply and the gallery preview.
+  function composeScenes() {
     const ga = $("sceneSel").value, gb = $("sceneSelB").value;
-    if (!SCENES_IDX || (ga && !SCENES_IDX[ga]) || (gb && !SCENES_IDX[gb])) {
-      log("scene not loaded", "error"); return;
-    }
-    if (!ga && !gb) { log("pick a scene for at least one side", "error"); return; }
+    if (!SCENES_IDX || (ga && !SCENES_IDX[ga]) || (gb && !SCENES_IDX[gb]))
+      return { err: "scene not loaded" };
+    if (!ga && !gb) return { err: "pick a scene for at least one side" };
     const a = ga ? sceneFrames(ga) : null, b = gb ? sceneFrames(gb) : null;
     const best = Math.max(a ? a.length : 0, b ? b.length : 0);
     const T = Math.max(1, Math.min(frameCap(), +$("sceneFrames").value || best));
@@ -3007,21 +3045,74 @@ function wireUI() {
     const sa = +$("sceneSpdA").value, sb = +$("sceneSpdB").value;
     const fa = a ? fitScene(a, T, mode, sa) : null;
     const fb = b ? fitScene(b, T, mode, sb) : null;
-    pushUndoSeq();
-    frames = [];
+    const out = [];
     for (let k = 0; k < T; k++) {
       const f = new Uint16Array(N);
       for (let y = 0; y < H; y++) for (let x = 0; x < W / 2; x++) {
         f[y * W + x] = fa ? fa[k][y * 20 + x] : 0;
         f[y * W + x + W / 2] = fb ? fb[k][y * 20 + x] : 0;
       }
-      frames.push(f);
+      out.push(f);
     }
+    return { frames: out, ga, gb, mode, sa, sb };
+  }
+  $("btnScene").onclick = () => {
+    const r = composeScenes();
+    if (r.err) { log(r.err, "error"); return; }
+    pushUndoSeq();
+    frames = r.frames;
     cur = 0;
     afterEdit();
-    log(`vendor scenes A=${ga || "off"} B=${gb || "off"}: ${frames.length} frames (${mode}` +
-        `${sa !== 1 || sb !== 1 ? `, speed ${sa}/${sb}` : ""})`, "ok");
+    log(`vendor scenes A=${r.ga || "off"} B=${r.gb || "off"}: ${frames.length} frames (${r.mode}` +
+        `${r.sa !== 1 || r.sb !== 1 ? `, speed ${r.sa}/${r.sb}` : ""})`, "ok");
   };
+  // Gallery modal: scene picks + frames/interp/speed with a live composite
+  // preview on the right, looping at 10 fps while open.
+  const galModal = $("galleryModal"), galCv = $("galPrev"),
+        galCx = galCv.getContext("2d");
+  let galFrames = null, galTick = 0, galTimer = 0;
+  function galDraw() {
+    galCx.fillStyle = "#000";
+    galCx.fillRect(0, 0, galCv.width, galCv.height);
+    const info = $("galPrevInfo");
+    if (!galFrames || !galFrames.length) {
+      info.textContent = "no scene selected";
+      return;
+    }
+    const k = galTick % galFrames.length, f = galFrames[k], sc = 16;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = f[y * W + x];
+      if (!px) continue;
+      const [r, g, b] = pxToRgb(px);
+      galCx.fillStyle = `rgb(${r},${g},${b})`;
+      galCx.fillRect(x * sc, y * sc, sc, sc);
+    }
+    info.textContent = `frame ${k + 1}/${galFrames.length}`;
+  }
+  function galUpdate() {
+    const r = composeScenes();
+    galFrames = r.err ? null : r.frames;
+    galDraw();
+  }
+  $("btnGallery").onclick = () => {
+    galModal.hidden = false;
+    galTick = 0;
+    galUpdate();
+    if (!galTimer) galTimer = setInterval(() => { galTick++; galDraw(); }, 100);
+  };
+  const galClose = () => {
+    galModal.hidden = true;
+    clearInterval(galTimer); galTimer = 0;
+  };
+  $("galleryClose").onclick = galClose;
+  galModal.addEventListener("click", ev => { if (ev.target === galModal) galClose(); });
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && !galModal.hidden && $("scenePickerModal").hidden)
+      galClose();
+  });
+  for (const id of ["sceneSel", "sceneSelB", "sceneFrames", "sceneInterp",
+                    "sceneSpdA", "sceneSpdB"])
+    $(id).addEventListener("change", galUpdate);
 
   // project
   $("btnSave").onclick = saveProject;

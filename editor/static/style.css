@@ -165,3 +165,24 @@ footer#timeline { background: var(--pan); border-top: 1px solid var(--line); pad
   background: #000; border-radius: 4px; display: block;
 }
 .pickcard .pickname { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* gallery modal: controls left, live composite preview right */
+.gallerybox {
+  width: min(980px, 95vw); height: min(660px, 90vh);
+  padding: 0; gap: 0; overflow: hidden;
+}
+.galhead { font-weight: 600; margin-right: auto; }
+.gallerygrid {
+  display: grid; grid-template-columns: 380px 1fr; gap: 16px;
+  padding: 14px; overflow: auto; align-items: start;
+}
+.galleryctl { display: flex; flex-direction: column; gap: 10px; }
+.galleryctl .pickwrap > span:first-child {
+  color: var(--mut); font-size: 12px; min-width: 52px;
+}
+.galleryprev { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.galleryprev canvas {
+  width: 100%; max-width: 640px; image-rendering: pixelated;
+  background: #000; border: 1px solid var(--line); border-radius: 6px;
+}
+.galleryprev .pickname { align-self: flex-start; }

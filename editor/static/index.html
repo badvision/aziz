@@ -20,6 +20,7 @@
   <div class="proj">
     <button id="btnSave" title="download project JSON">💾 Save</button>
     <button id="btnLoad" title="open project JSON">📂 Load</button>
+    <button id="btnGallery" title="vendor gallery scenes">Gallery</button>
     <input type="file" id="loadFile" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -142,36 +143,6 @@
         <label>B pattern <select id="effectR"></select></label>
         <button id="btnEffect">Apply patterns</button>
         <button id="btnStatus">Status</button>
-      </div>
-      <div class="row" id="sceneRow" hidden>
-        <div class="pickwrap"><span>A scene</span><span id="pickA" class="pick"></span></div>
-        <div class="pickwrap"><span>B scene</span><span id="pickB" class="pick"></span></div>
-        <select id="sceneSel" class="hideselect" tabindex="-1" aria-hidden="true"></select>
-        <select id="sceneSelB" class="hideselect" tabindex="-1" aria-hidden="true"></select>
-
-        <label>frames <input type="number" id="sceneFrames" min="1" max="255" value="35"></label>
-        <label>interp
-          <select id="sceneInterp">
-            <option value="none">no frame skip</option>
-            <option value="interp" selected>pick frames</option>
-            <option value="blend">blend (falloff)</option>
-          </select>
-        </label>
-        <label>A speed
-          <select id="sceneSpdA">
-            <option value="0.5">slower</option>
-            <option value="1" selected>normal</option>
-            <option value="2">faster</option>
-          </select>
-        </label>
-        <label>B speed
-          <select id="sceneSpdB">
-            <option value="0.5">slower</option>
-            <option value="1" selected>normal</option>
-            <option value="2">faster</option>
-          </select>
-        </label>
-        <button id="btnScene">Load scenes</button>
       </div>
     </section>
     <section class="grow">
@@ -378,6 +349,53 @@
   </div>
 </div>
 
+    <div id="galleryModal" class="modal" hidden>
+      <div class="modalbox gallerybox">
+        <div class="modalhead">
+          <span class="galhead">Gallery scenes</span>
+          <button id="galleryClose" class="mini" title="close">✕</button>
+        </div>
+        <div class="gallerygrid">
+          <div class="galleryctl">
+            <div class="pickwrap"><span>A scene</span><span id="pickA" class="pick"></span></div>
+            <div class="pickwrap"><span>A speed</span>
+              <select id="sceneSpdA">
+                <option value="0.5">slower</option>
+                <option value="1" selected>normal</option>
+                <option value="2">faster</option>
+              </select>
+            </div>
+            <div class="pickwrap"><span>B scene</span><span id="pickB" class="pick"></span></div>
+            <div class="pickwrap"><span>B speed</span>
+              <select id="sceneSpdB">
+                <option value="0.5">slower</option>
+                <option value="1" selected>normal</option>
+                <option value="2">faster</option>
+              </select>
+            </div>
+            <div class="pickwrap"><span>frames</span>
+              <input type="number" id="sceneFrames" min="1" max="255" value="35">
+            </div>
+            <div class="pickwrap"><span>interp</span>
+              <select id="sceneInterp">
+                <option value="none">no frame skip</option>
+                <option value="interp" selected>pick frames</option>
+                <option value="blend">blend (falloff)</option>
+              </select>
+            </div>
+            <div class="mrow">
+              <button id="btnScene">Apply to timeline</button>
+            </div>
+            <select id="sceneSel" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+            <select id="sceneSelB" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+          </div>
+          <div class="galleryprev">
+            <canvas id="galPrev" width="640" height="320"></canvas>
+            <div id="galPrevInfo" class="pickname"></div>
+          </div>
+        </div>
+      </div>
+    </div>
 <script src="/static/app.js"></script>
 </body>
 </html>

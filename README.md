@@ -336,6 +336,11 @@ curtains: the editor UI then runs anywhere and just points at it.
   Select/Clear buttons; Select opens a modal picker with Levenshtein fuzzy
   search over id, name and category, organised into the vendor gallery's
   directory categories. Clearing a side loads that half black.
+  Opened from the header's **Gallery** button; the modal also carries
+  frames/interp/per-side speed and a live composite preview of the result.
+  Categories come from content-matching the bundle frames against the
+  gallery dirs (the APK's built-in gid numbering differs from the catalog's);
+  APK built-ins not present in the dirs land in a "Vendor" section.
 - **Link recovery:** each link keeps its wanted address across involuntary
   drops and `link_ensure` reconnects it on demand (`recovered left/right`);
   explicit disconnect clears it. `anim_begin` also tears down zombie anim
