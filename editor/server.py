@@ -393,7 +393,6 @@ def make_app(default_sim: bool = False, bridge_url: str = "") -> web.Application
 
     app.router.add_get("/scenes.idx", scenes_file)
     app.router.add_get("/scenes.bin", scenes_file)
-    app.router.add_get("/scenes_sheet.png", scenes_file)
     app.router.add_static("/static/", STATIC)
     if bridge_url:
         async def _relay(app):

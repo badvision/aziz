@@ -120,32 +120,48 @@ footer#timeline { background: var(--pan); border-top: 1px solid var(--line); pad
 .thumb { position: relative; flex: none; cursor: pointer; }
 .thumb canvas { width: 88px; height: 46px; image-rendering: pixelated; background: #000; border: 2px solid var(--line); border-radius: 5px; display: block; }
 .thumb.sel canvas { border-color: var(--acc); }
-.thumb .idx { position: absolute; right: 3px; bottom: 1px; font-size: 9px; color: #fff; text-shadow: 0 0 3px #000; }#sceneSheetWrap img { width: 100%; image-rendering: pixelated; cursor: zoom-in; border: 1px solid var(--line); border-radius: 5px; }
+.thumb .idx { position: absolute; right: 3px; bottom: 1px; font-size: 9px; color: #fff; text-shadow: 0 0 3px #000; }
 
-/* animated scene picker: button + popup list with per-row LED previews */
+/* scene picker: per-side widget + modal picker with category sections */
 .hideselect { display: none; }
-.pick { position: relative; display: inline-block; }
-.pickbtn { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
-.pickbtn canvas, .pickrow canvas {
-  image-rendering: pixelated; background: #000;
+.pick { display: inline-flex; align-items: center; gap: 6px; }
+.pick canvas {
+  width: 80px; height: 40px; image-rendering: pixelated; background: #000;
   border: 1px solid var(--line); border-radius: 4px; flex: none;
 }
-.pickbtn canvas { width: 80px; height: 40px; }
-.pickpop {
-  position: absolute; top: calc(100% + 4px); left: 0; z-index: 60;
-  width: 300px; max-height: 340px; overflow-y: auto;
-  background: var(--pan); border: 1px solid var(--line); border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
-}
-.pickrow { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; }
-.pickrow:hover { background: var(--pan2); }
-.pickrow.sel { background: var(--acc); }
-.pickrow.sel .pickname { color: #fff; }
-.pickrow canvas { width: 40px; height: 40px; }
+.pick canvas.off { opacity: .3; }
 .pickname { font-size: 12px; color: var(--mut); }
-.pickbtn .pickname {
-  color: var(--fg); font-size: 13px;
+.pick .pickname {
+  color: var(--fg); font-size: 13px; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pickwrap { display: flex; align-items: center; gap: 6px; }
-.hideselect { display: none; }
+.pickmodal {
+  width: min(880px, 94vw); height: min(620px, 88vh);
+  padding: 0; gap: 0; overflow: hidden;
+}
+.modalhead {
+  display: flex; gap: 8px; align-items: center;
+  padding: 10px 12px; border-bottom: 1px solid var(--line); flex: none;
+}
+.modalhead input { flex: 1; min-width: 0; }
+.pickgrid { overflow-y: auto; padding: 2px 12px 14px; }
+.pickcat {
+  margin: 14px 2px 6px; font-size: 11px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--mut);
+}
+.pickcards {
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.pickcard {
+  display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  background: var(--pan2);
+}
+.pickcard:hover { border-color: var(--acc); }
+.pickcard canvas {
+  width: 100%; aspect-ratio: 1; image-rendering: pixelated;
+  background: #000; border-radius: 4px; display: block;
+}
+.pickcard .pickname { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

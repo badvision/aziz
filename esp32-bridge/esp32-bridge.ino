@@ -1286,9 +1286,6 @@ void setup() {
     http.send_P(200, PSTR("application/octet-stream"), SCENES_BIN,
                 sizeof(SCENES_BIN) - 1);
   });
-  http.on("/scenes_sheet.png", HTTP_GET, []() {
-    http.send_P(200, PSTR("image/png"), SCENES_SHEET, sizeof(SCENES_SHEET) - 1);
-  });
   http.on("/diag", HTTP_GET, []() {
     String s = String("firmware=") + FW_VERSION + " uptime_ms=" + String(millis()) +
                " reset_reason=" + String((int)esp_reset_reason()) + "\n";

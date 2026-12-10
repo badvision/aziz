@@ -278,15 +278,15 @@ curtains: the editor UI then runs anywhere and just points at it.
   Set `WIFI_SSID` / `WIFI_PASS` at the top of the sketch first. The board's
   bootloader caps the chip at 4 MB (esptool's flash ID says 8 MB but the
   8 MB partition tables boot-loop: "exceeds flash chip size 0x400000"), so
-  the app partition is `no_ota` (2 MB app; the sketch is ~84%). The table is
-  pinned by `esp32-bridge/partitions.csv` (sketch-folder copy of no_ota.csv —
-  the last prebuild hook wins, so it overrides the FQBN's `default` table).
+  the app partition is `huge_app` (3 MB app0; the sketch is ~2.2 MB / 69%).
+  The table is pinned by `esp32-bridge/partitions.csv` (sketch-folder copy —
+  the last prebuild hook wins, so it overrides the FQBN's table).
   `CDCOnBoot=cdc` routes `Serial` to the USB-Serial-JTAG port so boot logs
   and panic backtraces land on `/dev/cu.usbmodem*` (crash forensics).
   Note: arduino-cli rejects multi-option FQBNs (`...:A=x:B=y`), and
   `--build-property` cannot beat boards.txt defaults, so this machine's
   platform install has `esp32s3.upload.maximum_size` raised from 1310720 to
-  2097152 in `boards.txt` — otherwise the size check rejects the 1.77 MB
+  3145728 in `boards.txt` — otherwise the size check rejects the 2.2 MB
   app. Re-apply after an `arduino-cli core update` if the build suddenly
   fails with "text section exceeds available space".
 - **Use:** the ESP32 self-hosts the editor — open `http://<esp32-ip>/`
@@ -332,8 +332,10 @@ curtains: the editor UI then runs anywhere and just points at it.
   (shorter loops to the longer); it then plays/streams/uploads like any
   animation. Group names shown where readable off the previews (4 heart, 10
   christmas tree, 16 pumpkin, …); the rest are numbered until identified.
-  The editor's "Sheet" button shows a numbered contact sheet of every group's
-  first frame, packed into flash (43 KB PNG) and served at `/scenes_sheet.png`.
+  Each side's widget shows the selected group (animated thumbnail + name) with
+  Select/Clear buttons; Select opens a modal picker with Levenshtein fuzzy
+  search over id, name and category, organised into the vendor gallery's
+  directory categories. Clearing a side loads that half black.
 - **Link recovery:** each link keeps its wanted address across involuntary
   drops and `link_ensure` reconnects it on demand (`recovered left/right`);
   explicit disconnect clears it. `anim_begin` also tears down zombie anim
