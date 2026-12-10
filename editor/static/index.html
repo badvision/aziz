@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curtain Studio — 40×20 LED editor</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Curtain Studio <span class="sub">40×20 · two IOTBT curtains</span></div>
+  <div class="viewtabs">
+    <button id="viewGrid" class="on">Grid</button>
+    <button id="viewHouse">House · night</button>
+  </div>
+  <div class="playctrl">
+    <button id="btnPlay" title="space">▶ Play</button>
+    <label class="sl">fps <input type="range" id="fps" min="1" max="30" value="10"><span id="fpsVal">10</span></label>
+  </div>
+  <div class="proj">
+    <button id="btnSave" title="download project JSON">💾 Save</button>
+    <button id="btnLoad" title="open project JSON">📂 Load</button>
+    <input type="file" id="loadFile" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <aside id="left">
+    <section>
+      <h3>Tools</h3>
+      <div class="tools" id="tools">
+        <button data-tool="pen" class="on" title="P">✏️ Pen</button>
+        <button data-tool="eraser" title="E">🧽 Eraser</button>
+        <button data-tool="fill" title="F">🪣 Fill</button>
+        <button data-tool="line" title="L">📏 Line</button>
+        <button data-tool="rect" title="R">▭ Rect</button>
+        <button data-tool="picker" title="I / alt-click">💉 Picker</button>
+      </div>
+      <div class="row">
+        <button id="btnUndo" title="ctrl+z">↩ Undo</button>
+        <button id="btnRedo" title="ctrl+y">↪ Redo</button>
+        <button id="btnClear" class="danger">🗑 Clear frame</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Color</h3>
+      <div class="colorrow">
+        <input type="color" id="colorPick" value="#ff3c3c">
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="row">
+        <button id="btnSolid">💡 Light all LEDs this color</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Generators <span class="hint">(black = transparent when overlapping)</span></h3>
+      <div class="genopt">
+        <label>apply
+          <select id="applyMode">
+            <option value="append">append after current</option>
+            <option value="overlap">overlap from current</option>
+            <option value="extend">overlap + extend loop</option>
+          </select>
+        </label>
+      </div>
+      <div class="gens">
+        <button data-gen="heart">💗 Heart</button>
+        <button data-gen="rainbow">🌈 Rainbow</button>
+        <button data-gen="rainbowr">🌀 Rainbow radial</button>
+        <button data-gen="sparkle">✨ Sparkle</button>
+        <button data-gen="scroll">↔ Scroll…</button>
+        <button data-gen="fadeout">🌗 Fade out</button>
+        <button data-gen="fadein">🌕 Fade in</button>
+        <button data-gen="pulse">💓 Pulse</button>
+      </div>
+      <div class="row">
+        <button id="btnMarquee">🔤 Marquee…</button>
+        <button id="btnImport">🖼 Import…</button>
+      </div>
+    </section>
+  </aside>
+
+  <section id="center">
+    <div id="gridWrap"><canvas id="gridCanvas"></canvas></div>
+    <div id="houseWrap" hidden><canvas id="houseCanvas" width="1100" height="700"></canvas></div>
+    <div id="statusbar"><span id="frameInfo"></span><span id="hint"></span></div>
+  </section>
+
+  <aside id="right">
+    <section>
+      <h3>Devices</h3>
+      <div class="row">
+        <button id="btnScan">📡 Scan</button>
+        <button id="btnSimA">Sim A</button>
+        <button id="btnSimB">Sim B</button>
+      </div>
+      <div id="scanList" class="scanlist"></div>
+      <div class="slots">
+        <div class="slot" id="slotLeft">
+          <span class="dot"></span> <b>A · left</b> <span class="addr" id="addrLeft">—</span>
+          <button class="mini" data-reconnect="left">↻</button>
+          <button class="mini" data-disconnect="left">✕</button>
+        </div>
+        <div class="slot" id="slotRight">
+          <span class="dot"></span> <b>B · right</b> <span class="addr" id="addrRight">—</span>
+          <button class="mini" data-reconnect="right">↻</button>
+          <button class="mini" data-disconnect="right">✕</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="flipA" checked> flip A horizontally</label>
+        <label class="chk"><input type="checkbox" id="flipB" checked> flip B horizontally</label>
+      </div>
+      <div class="row sliders">
+        <label>speed <input type="range" id="devSpeed" min="0" max="100" value="75"><span id="devSpeedVal">75</span></label>
+        <label>bright <input type="range" id="devBright" min="0" max="100" value="100"><span id="devBrightVal">100</span></label>
+      </div>
+      <div class="row sliders">
+        <label title="frame-count ceiling applied to edits and imports (vendor app limit)">max frames
+          <input type="number" id="maxFrames" min="1" max="255" value="20" style="width:4.5em"></label>
+        <label title="blend falloff: share of the previous smoothed frame each blended frame keeps (0 = off)">blend
+          <input type="range" id="blendW" min="0" max="95" value="40" style="width:8em">
+          <span id="blendWVal">40</span></label>
+      </div>
+      <div class="row">
+        <button id="btnUpload" class="primary">⬆ Upload &amp; Play</button>
+        <label>fps <input type="number" id="streamFps" min="1" max="25" value="15" style="width:4em"></label>
+        <button id="btnStream">📡 Stream</button>
+        <button id="btnSendFrame"
+                title="Send the current frame to the device as a one-frame loop (replaces what the curtain shows until Stop)">⇤ Send frame</button>
+        <button id="btnStreamStop" hidden>■ Stop</button>
+      </div>
+      <div class="progress" id="progressWrap" hidden><div id="progressBar"></div><span id="progressTxt"></span></div>
+      <div class="row">
+        <button id="btnPlayDev">▶ Play</button>
+        <button id="btnPower">⏻ Power</button>
+      </div>
+      <div class="row">
+        <label>A pattern <select id="effectL"></select></label>
+        <label>B pattern <select id="effectR"></select></label>
+        <button id="btnEffect">Apply patterns</button>
+        <button id="btnStatus">Status</button>
+      </div>
+      <div class="row" id="sceneRow" hidden>
+        <div class="pickwrap"><span>A scene</span><span id="pickA" class="pick"></span></div>
+        <div class="pickwrap"><span>B scene</span><span id="pickB" class="pick"></span></div>
+        <select id="sceneSel" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+        <select id="sceneSelB" class="hideselect" tabindex="-1" aria-hidden="true"></select>
+
+        <label>frames <input type="number" id="sceneFrames" min="1" max="255" value="35"></label>
+        <label>interp
+          <select id="sceneInterp">
+            <option value="none">no frame skip</option>
+            <option value="interp" selected>pick frames</option>
+            <option value="blend">blend (falloff)</option>
+          </select>
+        </label>
+        <label>A speed
+          <select id="sceneSpdA">
+            <option value="0.5">slower</option>
+            <option value="1" selected>normal</option>
+            <option value="2">faster</option>
+          </select>
+        </label>
+        <label>B speed
+          <select id="sceneSpdB">
+            <option value="0.5">slower</option>
+            <option value="1" selected>normal</option>
+            <option value="2">faster</option>
+          </select>
+        </label>
+        <button id="btnScene">Load scenes</button>
+        <button id="btnSheet">Sheet</button>
+      </div>
+      <div id="sceneSheetWrap" hidden>
+        <img id="sceneSheet" src="scenes_sheet.png"
+             alt="vendor scene contact sheet, numbered by group id">
+      </div>
+    </section>
+    <section class="grow">
+      <h3>Log</h3>
+      <div id="log" class="log"></div>
+    </section>
+  </aside>
+</main>
+
+<footer id="timeline">
+  <div class="tlctrl">
+    <button id="tlFirst" title="home">⏮</button>
+    <button id="tlPrev" title="[">◀</button>
+    <button id="tlNext" title="]">▶</button>
+    <button id="tlLast" title="end">⏭</button>
+    <span class="sep"></span>
+    <button id="tlAdd" title="new blank frame after current">＋</button>
+    <button id="tlDup" title="duplicate current">⧉</button>
+    <button id="tlRescale" title="rescale whole timeline to a new frame count">⇹</button>
+    <button id="tlDel" class="danger" title="delete current">✕</button>
+    <button id="tlDelAll" class="danger" title="delete whole sequence">🗑</button>
+    <button id="tlMoveL" title="move left">⇠</button>
+    <button id="tlMoveR" title="move right">⇢</button>
+    <span class="sep"></span>
+    <label class="chk"><input type="checkbox" id="onion"> onion</label>
+    <span class="sep"></span>
+    <span id="tlCount" class="count"></span>
+  </div>
+  <div id="thumbs" class="thumbs"></div>
+</footer>
+
+<div id="rsModal" class="modal" hidden>
+  <div class="modalbox">
+    <h3>Rescale timeline</h3>
+    <p class="hint2">Resample the whole sequence to a new frame count (capped by
+      Max frames). <b>pick frames</b> clones/drops source frames; <b>blend</b>
+      mixes neighbouring frames with exponential-falloff smoothing.</p>
+    <div class="mrow">
+      <label>frames <input type="number" id="rsFrames" min="1" max="255" value="20"></label>
+      <label>mode
+        <select id="rsMode">
+          <option value="none">no frame skip</option>
+          <option value="interp" selected>pick frames</option>
+          <option value="blend">blend (falloff)</option>
+        </select></label>
+    </div>
+    <div class="mrow btns">
+      <button id="rsCancel">Cancel</button>
+      <button id="rsGo" class="primary">Rescale</button>
+    </div>
+  </div>
+</div>
+
+<div id="scrollModal" class="modal" hidden>
+  <div class="modalbox">
+    <h3>Scroll current frame</h3>
+    <p class="hint2" id="scSrc">source: frame 1</p>
+    <div class="mrow">
+      <label>source
+        <select id="scSource">
+          <option value="frame">current frame</option>
+          <option value="all">whole animation</option>
+        </select>
+      </label>
+      <label>dir
+        <select id="scDir">
+          <option value="left">← left</option>
+          <option value="right">→ right</option>
+          <option value="up">↑ up</option>
+          <option value="down">↓ down</option>
+        </select>
+      </label>
+      <label>px/frame <input type="number" id="scSpeed" min="1" max="8" value="1"></label>
+      <label>frames <input type="number" id="scFrames" min="1" max="128" value="40"></label>
+      <label>interp
+        <select id="scMode">
+          <option value="none">no frame skip</option>
+          <option value="interp" selected>pick frames</option>
+          <option value="blend">blend (falloff)</option>
+        </select></label>
+      <label>gutter <input type="number" id="scGutter" min="0" max="40" value="0"
+        title="off pixels between wrapping repetitions"></label>
+      <label class="chk"><input type="checkbox" id="scWrap" checked> wrap-around</label>
+    </div>
+    <canvas id="scPrev" width="400" height="200"></canvas>
+    <div class="mrow btns">
+      <button id="scCancel">Cancel</button>
+      <button id="scGo" class="primary">Generate</button>
+    </div>
+  </div>
+</div>
+
+<div id="marqueeModal" class="modal" hidden>
+  <div class="modalbox">
+    <h3>Marquee text</h3>
+    <div class="mrow">
+      <input type="text" id="mqText" value="HELLO 2026" maxlength="32" placeholder="text…">
+      <input type="color" id="mqColor" value="#ffffff">
+    </div>
+    <div class="mrow">
+      <label>font <select id="mqFont"></select></label>
+      <label>size <input type="range" id="mqSize" min="8" max="20" value="12">
+        <span id="mqSizeVal">12</span></label>
+      <label>kern <input type="range" id="mqKern" min="-3" max="8" value="0">
+        <span id="mqKernVal">0</span></label>
+    </div>
+    <div class="mrow">
+      <label>dir
+        <select id="mqDir">
+          <option value="left">← left</option>
+          <option value="right">→ right</option>
+          <option value="up">↑ up</option>
+          <option value="down">↓ down</option>
+        </select>
+      </label>
+      <label>px/frame <input type="number" id="mqSpeed" min="1" max="4" value="1"></label>
+      <label>loop <input type="number" id="mqLoop" min="0" max="255" value="0"
+        title="frames for one full pass; 0 = derive from px/frame"></label>
+      <label class="chk"><input type="checkbox" id="mqAA" checked> antialias</label>
+    </div>
+    <div class="mrow">
+      <label>off x <input type="range" id="mqOffX" min="-20" max="20" value="0">
+        <span id="mqOffXVal">0</span></label>
+      <label>off y <input type="range" id="mqOffY" min="-20" max="20" value="0">
+        <span id="mqOffYVal">0</span></label>
+    </div>
+    <div class="mrow">
+      <label>wave <input type="range" id="mqWaveA" min="0" max="4" step="0.5" value="0">
+        <span id="mqWaveAVal">0</span></label>
+      <label>freq <input type="range" id="mqWaveC" min="0" max="6" step="0.5" value="0">
+        <span id="mqWaveCVal">0</span></label>
+      <label>scale in <input type="range" id="mqScaleA" min="0.2" max="2" step="0.1" value="1">
+        <span id="mqScaleAVal">1</span></label>
+      <label>scale out <input type="range" id="mqScaleB" min="0.2" max="2" step="0.1" value="1">
+        <span id="mqScaleBVal">1</span></label>
+    </div>
+    <p class="hint2">scale in/out lerp across the screen on vertical scrolls
+      (star-wars trapezoid: in = size where words enter, out = where they
+      exit); words stack and scroll per-pixel.</p>
+    <canvas id="mqPrev" width="400" height="200"></canvas>
+    <div class="mrow btns">
+      <button id="mqCancel">Cancel</button>
+      <button id="mqGo" class="primary">Generate</button>
+    </div>
+  </div>
+</div>
+
+<div id="importModal" class="modal" hidden>
+  <div class="modalbox">
+    <h3>Import image / GIF</h3>
+    <p class="hint2">PNG/JPG becomes one frame; an animated GIF becomes one frame per
+      unique picture (Photoshop holds collapse). Scaled to 40×20 with smoothing,
+      flattened onto black, then denoised below.</p>
+    <div class="mrow">
+      <label>file <input type="file" id="impFile" accept=".png,.jpg,.jpeg,.gif,image/*"></label>
+      <span class="hint2" id="impInfo"></span>
+    </div>
+    <div class="mrow">
+      <label>sharpness
+        <input type="range" id="impSharp" min="0" max="100" value="30" style="width:9em">
+        <span id="impSharpVal">30</span></label>
+      <label>posterize
+        <select id="impPoster">
+          <option value="0">off</option>
+          <option value="32">32 levels</option>
+          <option value="16">16 levels</option>
+          <option value="8" selected>8 levels</option>
+          <option value="4">4 levels</option>
+        </select></label>
+      <label><input type="checkbox" id="impDedupe" checked> drop duplicate frames</label>
+    </div>
+    <div class="mrow">
+      <label title="fit the import to this many frames, capped by Max frames">frames
+        <input type="number" id="impFrames" min="1" max="255" value="20" style="width:4.5em"></label>
+      <label>fit
+        <select id="impMode">
+          <option value="none">no frame skip</option>
+          <option value="interp" selected>pick frames</option>
+          <option value="blend">blend (falloff)</option>
+        </select></label>
+      <span class="hint2">fit applies when the imported frame count differs</span>
+    </div>
+    <div class="mrow">
+      <label>scale x
+        <input type="range" id="impSX" min="0.25" max="4" step="0.05" value="1" style="width:8em">
+        <span id="impSXVal">1</span></label>
+      <label>scale y
+        <input type="range" id="impSY" min="0.25" max="4" step="0.05" value="1" style="width:8em">
+        <span id="impSYVal">1</span></label>
+      <label>off x
+        <input type="range" id="impOX" min="-20" max="20" value="0" style="width:8em">
+        <span id="impOXVal">0</span></label>
+      <label>off y
+        <input type="range" id="impOY" min="-20" max="20" value="0" style="width:8em">
+        <span id="impOYVal">0</span></label>
+    </div>
+    <canvas id="impPrev" width="400" height="200"
+      style="width:100%;image-rendering:pixelated;border:1px solid var(--border)"></canvas>
+    <div class="mrow">
+      <button id="impReplace" class="primary">Replace timeline</button>
+      <button id="impAppend">Append</button>
+      <button id="impCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

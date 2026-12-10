@@ -1,0 +1,33 @@
+# local / OS
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+reflutter.log
+page.html
+
+# build artifacts
+esp32-bridge/build-s3/
+esp32-bridge/build/
+
+# local secrets
+esp32-bridge/wifi.local.h
+
+# vendor binaries, decompiled sources, extracted vendor art:
+# not ours to redistribute; regenerate from your own APK with tools/
+*.apk
+br.zip
+apk/
+apk_surp/
+reflutter/
+reflutter-old/
+gallery_gifs/
+editor/scenes.bin
+editor/scenes.idx
+editor/scenes.json
+editor/static/scenes_sheet.png
+esp32-bridge/scenes_data.h
+
+# third-party prior-art clones, kept out of our history
+prior-*/
+surplife-curtain/
