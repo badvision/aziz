@@ -1,7 +1,6 @@
 # Name,   Type, SubType, Offset,  Size,   Flags
-# matches the built/flashed huge_app table (app0 3 MB); the sketch's
-# PartitionScheme=huge_app menu setting produces this layout
+# app0 expanded into the old spiffs region (SPIFFS is unused in firmware);
+# 0x10000 + 0x3E0000 = 0x3F0000, inside the 4 MB flash.
 nvs,      data, nvs,     0x9000,  0x5000,
 otadata,  data, ota,     0xe000,  0x2000,
-app0,     app,  ota_0,   0x10000, 0x300000,
-spiffs,   data, spiffs,  0x310000,0xE0000,
+app0,     app,  ota_0,   0x10000, 0x3E0000,

@@ -2164,7 +2164,7 @@ function wireUI() {
   };
   // gid -> category: content-matched against gallery_gifs/animation_standard_
   // 20_20 dirs, then corrected by hand from watching the art (audit notes)
-  const SCENE_CAT = {"1":"Characters","2":"Characters","3":"Characters","4":"Hearts","5":"Colorful","7":"Halloween","8":"Colorful","9":"Halloween","10":"Christmas","12":"Halloween","15":"Halloween","16":"Halloween","17":"Halloween","18":"Colorful","19":"Colorful","20":"Christmas","21":"Christmas","22":"Scenes","23":"Colorful","24":"Misc","25":"Colorful","26":"Hearts","27":"Fireworks","28":"Halloween","29":"Scenes","30":"Halloween","31":"Misc","32":"Characters","33":"Hearts","34":"Halloween","35":"Halloween","36":"Characters","37":"Halloween","38":"Halloween","39":"Colorful","40":"Scenes","41":"Fireworks","42":"Hearts","43":"Hearts","44":"Colorful","45":"Characters","46":"Characters","47":"Colorful","48":"Characters","49":"Colorful","50":"Colorful","51":"Colorful","52":"Colorful","53":"Characters","55":"Hearts","56":"Hearts","57":"Colorful","58":"Colorful","59":"Colorful","60":"Scenes","61":"Halloween","62":"Christmas","63":"Christmas","64":"Halloween","65":"Christmas","66":"Christmas","67":"Christmas","68":"Christmas","71":"Characters","72":"Halloween","73":"Halloween","74":"Halloween","75":"Halloween","76":"Christmas","77":"Colorful","78":"Colorful","79":"Colorful","80":"Colorful","81":"Sports","82":"Sports","83":"Sports","84":"Sports","C014":"Fireworks","C016":"Scenes","C025":"Christmas","S003":"Scenes","S006":"Scenes","S007":"Christmas","S008":"Scenes","S043":"Christmas","S044":"Christmas","S069":"Christmas","S078":"Scenes","S081":"Fireworks","S087":"Scenes","S100":"Christmas","S102":"Scenes","S104":"Scenes","S108":"Scenes","S110":"Scenes","S111":"Scenes","S114":"Scenes","S140":"Scenes","S141":"Scenes","S142":"Christmas","S144":"Fireworks","S150":"Scenes","S151":"Fireworks","S153":"Scenes","S154":"Scenes","S155":"Scenes","S156":"Scenes","S163":"Scenes","S164":"Scenes","S171":"Christmas","S172":"Christmas","S174":"Christmas","S183":"Scenes","S184":"Scenes","S185":"Scenes","S186":"Scenes","S189":"Scenes","S219":"Scenes"};
+  const SCENE_CAT = {"1":"Characters","2":"Characters","3":"Characters","4":"Hearts","5":"Colorful","7":"Halloween","8":"Colorful","9":"Halloween","10":"Christmas","12":"Halloween","15":"Halloween","16":"Halloween","17":"Halloween","18":"Colorful","19":"Colorful","20":"Christmas","21":"Christmas","22":"Scenes","23":"Colorful","24":"Misc","25":"Colorful","26":"Hearts","27":"Fireworks","28":"Halloween","29":"Scenes","30":"Halloween","31":"Misc","32":"Characters","33":"Hearts","34":"Halloween","35":"Halloween","36":"Characters","37":"Halloween","38":"Halloween","39":"Colorful","40":"Scenes","41":"Fireworks","42":"Hearts","43":"Hearts","44":"Colorful","45":"Characters","46":"Characters","47":"Colorful","48":"Characters","49":"Colorful","50":"Colorful","51":"Colorful","52":"Colorful","53":"Characters","55":"Hearts","56":"Hearts","57":"Colorful","58":"Colorful","59":"Colorful","60":"Scenes","61":"Halloween","62":"Christmas","63":"Christmas","64":"Halloween","65":"Christmas","66":"Christmas","67":"Christmas","68":"Christmas","71":"Characters","72":"Halloween","73":"Halloween","74":"Halloween","75":"Halloween","76":"Christmas","77":"Colorful","78":"Colorful","79":"Colorful","80":"Colorful","81":"Sports","82":"Sports","83":"Sports","84":"Sports","C014":"Fireworks","C016":"Scenes","C025":"Christmas","S003":"Scenes","S006":"Scenes","S007":"Christmas","S008":"Scenes","S043":"Christmas","S044":"Christmas","S069":"Christmas","S078":"Scenes","S081":"Fireworks","S087":"Scenes","S100":"Christmas","S102":"Scenes","S104":"Scenes","S108":"Scenes","S110":"Scenes","S111":"Scenes","S114":"Scenes","S140":"Scenes","S141":"Scenes","S142":"Christmas","S144":"Fireworks","S150":"Scenes","S151":"Fireworks","S153":"Scenes","S154":"Scenes","S155":"Scenes","S156":"Scenes","S163":"Scenes","S164":"Scenes","S171":"Christmas","S172":"Christmas","S174":"Christmas","S183":"Scenes","S184":"Scenes","S185":"Scenes","S186":"Scenes","S189":"Scenes","S219":"Scenes","G45":"Characters","G101":"Characters","G103":"Characters","G106":"Characters","G107":"Characters","G129":"Characters","G143":"Characters","G146":"Characters","G147":"Characters","G148":"Characters","G149":"Characters","G152":"Characters","G157":"Characters","G158":"Characters","G160":"Characters","G162":"Characters","G166":"Characters","G178":"Characters","G179":"Characters","G180":"Characters","G187":"Characters","G190":"Characters","G195":"Characters","G198":"Characters","G200":"Characters","G213":"Characters","G218":"Characters","G220":"Characters","G227":"Characters","G229":"Characters","G231":"Characters","G2":"Colorful","G70":"Colorful","G74":"Colorful","G76":"Colorful","G80":"Colorful","G82":"Colorful","G83":"Colorful","G85":"Colorful","G86":"Colorful","G90":"Colorful","G91":"Colorful","G92":"Colorful","G93":"Colorful","G94":"Colorful","G95":"Colorful","G96":"Colorful","G122":"Colorful","G132":"Colorful","G133":"Colorful","G134":"Colorful","G136":"Colorful","G139":"Colorful","G145":"Colorful","G165":"Colorful","G169":"Colorful","G170":"Colorful","G182":"Colorful","G193":"Colorful","G201":"Colorful","G202":"Colorful","G203":"Colorful","G204":"Colorful","G205":"Colorful","G207":"Colorful","G208":"Colorful","G209":"Colorful","G210":"Colorful","G214":"Colorful","G215":"Colorful","C004":"Colorful","C006":"Colorful","C007":"Colorful","C011":"Colorful","C012":"Colorful","C021":"Colorful","C022":"Colorful","C026":"Colorful","C028":"Colorful","C030":"Colorful","G105":"Dancing","G196":"Dancing","G197":"Dancing","G199":"Dancing","G52":"Flags","G53":"Flags","G54":"Flags","G55":"Flags","G56":"Flags","G57":"Flags","G58":"Flags","G60":"Flags","G61":"Flags","G62":"Flags","G63":"Flags","G64":"Flags","G65":"Flags","G67":"Flags","G68":"Flags","G97":"Flags","G99":"Flags","G120":"Flags","G121":"Flags","G125":"Flags","C001":"Flags","G109":"Halloween","G112":"Halloween","G113":"Halloween","G115":"Halloween","G116":"Halloween","G117":"Halloween","G167":"Halloween","G173":"Halloween","G175":"Halloween","G177":"Halloween","G191":"Halloween","G192":"Halloween","G194":"Halloween","G216":"Halloween","G217":"Halloween","G232":"Halloween","G84":"Hearts","G88":"Hearts","G127":"Hearts","G176":"Hearts","G181":"Hearts","G225":"Hearts","G226":"Hearts","G71":"Misc","G77":"Misc","G211":"Misc","G222":"Misc","G224":"Misc","G230":"Misc","G159":"Sports","G161":"Sports","G223":"Sports"};
   let SCENES_IDX = null, SCENES_BIN = null;
   const sceneCache = {};
   function lz4Decompress(src, outLen) {
@@ -2313,16 +2313,28 @@ function wireUI() {
     modal.append(mbox);
     document.body.append(modal);
     let cards = null, target = null, tick = 0, tickTimer = 0;
-    const io = new IntersectionObserver(es => {
-      for (const en of es) {
-        const r = en.target._card;
-        r.vis = en.isIntersecting;
-        if (r.vis && !r.fs) {
+    const COLLAPSE_KEY = "aziz.sceneCollapsed";
+    let collapsed = new Set();
+    try { collapsed = new Set(JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "[]")); } catch {}
+    const sections = [];
+    const catLabel = (s) => (collapsed.has(s.name) ? "▸ " : "▾ ") + s.name + " (" + s.n + ")";
+    let sweepRaf = 0;
+    const sweep = () => {
+      sweepRaf = 0;
+      const gr = grid.getBoundingClientRect();
+      for (const r of cards) {
+        const rc = r.el.getBoundingClientRect();
+        const vis = r.el.style.display !== "none" &&
+                    rc.bottom > gr.top + 2 && rc.top < gr.bottom - 2;
+        r.vis = vis;
+        if (vis && !r.fs) {
           r.fs = thumbFrames(r.gid);
           paint(r.fs[0], r.cv, r.ctx, r.img);
         }
       }
-    }, { root: grid });
+    };
+    const requestSweep = () => { if (!sweepRaf) sweepRaf = requestAnimationFrame(sweep); };
+    grid.onscroll = requestSweep;
     function buildCards() {
       if (cards) return;
       cards = [];
@@ -2331,7 +2343,17 @@ function wireUI() {
         const mine = gids.filter(g => SCENE_CAT[g] === c);
         if (!mine.length) continue;
         const h = document.createElement("div");
-        h.className = "pickcat"; h.textContent = c;
+        h.className = "pickcat";
+        const sec = { name: c, h, n: mine.length };
+        h.textContent = catLabel(sec);
+        h.style.cursor = "pointer";
+        h.onclick = () => {
+          if (collapsed.has(c)) collapsed.delete(c); else collapsed.add(c);
+          localStorage.setItem(COLLAPSE_KEY, JSON.stringify([...collapsed]));
+          for (const s of sections) s.h.textContent = catLabel(s);
+          applyFilter();
+        };
+        sections.push(sec);
         const row = document.createElement("div");
         row.className = "pickcards";
         grid.append(h, row);
@@ -2345,7 +2367,7 @@ function wireUI() {
           el.append(cv, t);
           const ctx = cv.getContext("2d");
           const r = { gid: g, el, cv, ctx, img: ctx.createImageData(20, 20),
-                      fs: null, vis: false, cat: h, row };
+                      fs: null, vis: false, cat: h, row, catName: c };
           el._card = r;
           el.onclick = () => {
             target.value = g;
@@ -2355,7 +2377,6 @@ function wireUI() {
           };
           row.append(el);
           cards.push(r);
-          io.observe(el);
         }
       }
     }
@@ -2369,14 +2390,17 @@ function wireUI() {
       const q = search.value.trim().toLowerCase();
       const seen = new Map();
       for (const r of cards) {
-        const ok = !q || sceneScore(r.gid, q) > 0;
-        r.el.style.display = ok ? "" : "none";
-        if (ok) seen.set(r.cat, (seen.get(r.cat) || 0) + 1);
+        r.ok = !q || sceneScore(r.gid, q) > 0;
+        if (r.ok) seen.set(r.catName, (seen.get(r.catName) || 0) + 1);
       }
       for (const r of cards) {
-        const n = seen.get(r.cat) || 0;
-        r.cat.style.display = r.row.style.display = n ? "" : "none";
+        const n = seen.get(r.catName) || 0;
+        const catOn = q ? n > 0 : !collapsed.has(r.catName);
+        r.el.style.display = r.ok && catOn ? "" : "none";
+        r.row.style.display = catOn ? "" : "none";
+        r.cat.style.display = n ? "" : "none";
       }
+      requestSweep();
     }
     search.oninput = applyFilter;
     const close = () => {
