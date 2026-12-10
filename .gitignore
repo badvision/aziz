@@ -13,18 +13,21 @@ esp32-bridge/build/
 # local secrets
 esp32-bridge/wifi.local.h
 
-# vendor binaries, decompiled sources, extracted vendor art:
-# not ours to redistribute; regenerate from your own APK with tools/
+# vendor binaries and decompiled sources stay out; the converted 20x20
+# gallery art and scenes.json ARE committed so the firmware bundle can be
+# rebuilt 100% without the vendor APK.
 *.apk
 br.zip
 apk/
 apk_surp/
 reflutter/
 reflutter-old/
-gallery_gifs/
+gallery_gifs/animation_16_16/
+gallery_gifs/animation_40_20/
+gallery_gifs/scenes_master.json
+gallery_gifs/sheet_*.png
 editor/scenes.bin
 editor/scenes.idx
-editor/scenes.json
 editor/static/scenes_sheet.png
 esp32-bridge/scenes_data.h
 

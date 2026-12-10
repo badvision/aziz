@@ -508,13 +508,15 @@ model), `editor/` (browser editor, self-hosted from the ESP32),
 web UI), `tools/` (extraction, packing, bundle gen, calibration),
 `capture_video/` (webcam color calibration).
 
-Not included (vendor copyright / size): the APKs, decompiled app sources
-(`apk/`, `apk_surp/`, `reflutter*/`), extracted vendor GIF art
-(`gallery_gifs/`), and the packed vendor scene bundle (`editor/scenes.bin`,
-`scenes.idx`, `scenes_sheet.png`). Regenerate the bundle with
-`tools/scene_pack.py` from your own APK copy. Prior-art protocol research
-(live in separate repos, e.g. `surplife-curtain` on codeberg) is not
-vendored here.
+Included so the project builds 100% without the vendor APK: the converted
+20x20 gallery art (`gallery_gifs/animation_standard_20_20/`, 262 GIFs) and
+the curated bundle source (`editor/scenes.json`, 255 groups). Still out:
+the APKs and decompiled app sources (`apk/`, `apk_surp/`, `reflutter*/`),
+the 16x16 and 40x20 sets, the catalog dump (`scenes_master.json`), and
+generated artifacts (`scenes.bin`, `scenes.idx`, `scenes_data.h`, sheets) —
+`tools/scene_pack.py` + `tools/pack_catalog.py` rebuild them from what is
+committed. Prior-art protocol research (live in separate repos, e.g.
+`surplife-curtain` on codeberg) is not vendored here.
 
 Firmware WiFi credentials live in `esp32-bridge/wifi.local.h` (gitignored):
 create it with `WIFI_SSID` / `WIFI_PASS` defines before flashing.
