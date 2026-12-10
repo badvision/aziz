@@ -487,16 +487,19 @@ writes:
 
 The user-organized category folders (`Christmas/`, `Fireworks/`, `Scenes/`,
 …) under `gallery_gifs/animation_standard_20_20/` are the selection source.
-`tools/firmware_select.py` takes Christmas + Fireworks + Scenes, dedups
-them against each other and against the embedded numeric scenes by
-frame-set Jaccard (10 Christmas-folder patterns turned out frame-identical
-to scenes already embedded), and
-writes the 132-group embedded bundle to `editor/scenes.json`;
-`tools/scene_pack.py` then packs it into the bridge. Measured on-device
-size: 2,341,337 B = 74% of the 3 MB `huge_app` slot (`partitions.csv`
-matches the built table; the 820 KB scene blob plus 96 KB picker sheet
-leaves ~800 KB headroom). The 40x20 wide set (W/X gids) stays out of the
-bundle for now.
+The curated base bundle (118 groups after the by-eye audit that dropped
+dupes and mislabeled art) ships first; `tools/pack_catalog.py` then walks the
+whole 20x20 catalog (262 groups) and adds every group whose art is not already
+present: signature prefilter + best frame-set diff <= 12 for dedupe, a
+deny-list of user-audited deletions, GIF transparency mapped to off-black, and
+frames packed as RGB565 (800 B/frame — the firmware lz4 blocks only decode at
+that size; RGB24 frames produced undecodable blocks). Result: 255 groups,
+1.74 MB of lz4, all groups verified decodable by the in-browser decoder.
+The firmware now uses a custom partition table (`partitions.csv`: app0
+0x3E0000 = 3.875 MB, repurposing the unused SPIFFS region; compile with
+`PartitionScheme=custom`): sketch 3,143,261 B = 81% of the slot. The picker
+collapses/expands category sections (persisted, search overrides). The 40x20
+wide set (W/X gids) stays out of the bundle for now.
 ## Repository layout and provenance
 
 This repo holds only work we produced: `curtainlib/` (protocol, pixel/color
